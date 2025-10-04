@@ -143,6 +143,7 @@ body {
         linear-gradient(to right, #8b4513 1px, transparent 1px),
         linear-gradient(to bottom, #8b4513 1px, transparent 1px);
     background-size: calc(100% / 14) calc(100% / 14);
+    background-position: calc(100% / 28) calc(100% / 28); /* 居中网格线 */
     pointer-events: none;
 }
 
