@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋游戏测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            padding: 10px 15px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 3px;
+        }
+        .success {
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <h1>五子棋游戏功能测试</h1>
+
+    <div class="test-section">
+        <h2>棋盘逻辑测试</h2>
+        <button class="test-button" onclick="testBoardCreation()">测试棋盘创建</button>
+        <button class="test-button" onclick="testStonePlacement()">测试落子功能</button>
+        <button class="test-button" onclick="testWinCondition()">测试胜负判定</button>
+        <button class="test-button" onclick="testUndo()">测试悔棋功能</button>
+        <div id="board-test-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>游戏流程测试</h2>
+        <button class="test-button" onclick="testGameInitialization()">测试游戏初始化</button>
+        <button class="test-button" onclick="testGameFlow()">测试游戏流程</button>
+        <div id="game-test-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>音效系统测试</h2>
+        <button class="test-button" onclick="testAudio()">测试音效播放</button>
+        <div id="audio-test-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>综合测试</h2>
+        <button class="test-button" onclick="runAllTests()">运行所有测试</button>
+        <div id="all-tests-result" class="test-result"></div>
+    </div>
+
+    <script>
+        // 测试棋盘创建
+        function testBoardCreation() {
+            const result = document.getElementById('board-test-result');
+            try {
+                const board = new Board();
+
+                if (board.getSize() === 15) {
+                    result.innerHTML = '<span class="success">✓ 棋盘创建成功 - 大小: 15×15</span>';
+                } else {
+                    result.innerHTML = '<span class="error">✗ 棋盘大小错误</span>';
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 棋盘创建失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试落子功能
+        function testStonePlacement() {
+            const result = document.getElementById('board-test-result');
+            try {
+                const board = new Board();
+
+                // 测试有效落子
+                const success1 = board.placeStone(7, 7);
+                const success2 = board.placeStone(7, 8);
+
+                // 测试无效落子（重复位置）
+                const success3 = board.placeStone(7, 7);
+
+                if (success1 && success2 && !success3) {
+                    result.innerHTML = '<span class="success">✓ 落子功能正常 - 有效落子成功，无效落子被阻止</span>';
+                } else {
+                    result.innerHTML = '<span class="error">✗ 落子功能异常</span>';
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 落子测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试胜负判定
+        function testWinCondition() {
+            const result = document.getElementById('board-test-result');
+            try {
+                const board = new Board();
+
+                // 模拟黑方获胜
+                board.placeStone(7, 7); // 黑
+                board.placeStone(0, 0); // 白
+                board.placeStone(7, 8); // 黑
+                board.placeStone(0, 1); // 白
+                board.placeStone(7, 9); // 黑
+                board.placeStone(0, 2); // 白
+                board.placeStone(7, 10); // 黑
+                board.placeStone(0, 3); // 白
+                board.placeStone(7, 11); // 黑 - 五子连珠
+
+                if (board.isGameOver() && board.getWinner() === 'black') {
+                    result.innerHTML = '<span class="success">✓ 胜负判定正常 - 正确检测到黑方获胜</span>';
+                } else {
+                    result.innerHTML = '<span class="error">✗ 胜负判定异常</span>';
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 胜负判定测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试悔棋功能
+        function testUndo() {
+            const result = document.getElementById('board-test-result');
+            try {
+                const board = new Board();
+
+                board.placeStone(7, 7);
+                board.placeStone(7, 8);
+                const movesBeforeUndo = board.getMoveHistory().length;
+
+                const undoSuccess = board.undo();
+                const movesAfterUndo = board.getMoveHistory().length;
+
+                if (undoSuccess && movesAfterUndo === movesBeforeUndo - 1) {
+                    result.innerHTML = '<span class="success">✓ 悔棋功能正常</span>';
+                } else {
+                    result.innerHTML = '<span class="error">✗ 悔棋功能异常</span>';
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 悔棋测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试游戏初始化
+        function testGameInitialization() {
+            const result = document.getElementById('game-test-result');
+            try {
+                const game = new Game();
+                const ui = new UI();
+                const audio = new Audio();
+
+                game.initialize(ui, audio);
+
+                if (game.isInitialized) {
+                    result.innerHTML = '<span class="success">✓ 游戏初始化成功</span>';
+                } else {
+                    result.innerHTML = '<span class="error">✗ 游戏初始化失败</span>';
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 游戏初始化测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试游戏流程
+        function testGameFlow() {
+            const result = document.getElementById('game-test-result');
+            try {
+                const game = new Game();
+                const ui = new UI();
+                const audio = new Audio();
+
+                game.initialize(ui, audio);
+                game.startNewGame();
+
+                const state = game.getGameState();
+
+                if (state.isInitialized && !state.board.gameOver) {
+                    result.innerHTML = '<span class="success">✓ 游戏流程正常 - 新游戏成功启动</span>';
+                } else {
+                    result.innerHTML = '<span class="error">✗ 游戏流程异常</span>';
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 游戏流程测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试音效系统
+        function testAudio() {
+            const result = document.getElementById('audio-test-result');
+            try {
+                const audio = new Audio();
+
+                if (audio.isLoaded()) {
+                    // 测试音效播放
+                    audio.playStoneSound();
+                    result.innerHTML = '<span class="success">✓ 音效系统正常 - 音效已加载并可播放</span>';
+                } else {
+                    result.innerHTML = '<span class="error">✗ 音效加载失败</span>';
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 音效测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 运行所有测试
+        function runAllTests() {
+            const result = document.getElementById('all-tests-result');
+            result.innerHTML = '正在运行所有测试...';
+
+            setTimeout(() => {
+                testBoardCreation();
+                testStonePlacement();
+                testWinCondition();
+                testUndo();
+                testGameInitialization();
+                testGameFlow();
+                testAudio();
+
+                result.innerHTML = '<span class="success">✓ 所有测试已完成，请查看各测试项结果</span>';
+            }, 100);
+        }
+
+        // 加载游戏脚本
+        function loadScript(src, callback) {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = callback;
+            document.head.appendChild(script);
+        }
+
+        // 按顺序加载所有脚本
+        loadScript('js/board.js', () => {
+            loadScript('js/game.js', () => {
+                loadScript('js/ui.js', () => {
+                    loadScript('js/audio.js', () => {
+                        console.log('所有游戏脚本加载完成，可以开始测试');
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

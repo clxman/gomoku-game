@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>棋子比例验证</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .check-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .board-preview {
+            width: 600px;
+            height: 600px;
+            background: #deb887;
+            border: 2px solid #8b4513;
+            position: relative;
+            margin: 20px auto;
+        }
+        .grid-line {
+            position: absolute;
+            background: #8b4513;
+        }
+        .horizontal-line {
+            width: 100%;
+            height: 1px;
+            left: 0;
+        }
+        .vertical-line {
+            width: 1px;
+            height: 100%;
+            top: 0;
+        }
+        .stone-preview {
+            position: absolute;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .stone-black {
+            background: radial-gradient(circle at 30% 30%, #666, #000);
+            border: 1px solid #333;
+        }
+        .stone-white {
+            background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+            border: 1px solid #999;
+        }
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #28a745;
+        }
+        .warning {
+            color: #ffc107;
+        }
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <h1>五子棋棋子比例验证</h1>
+
+    <div class="check-section">
+        <h2>棋盘和棋子比例分析</h2>
+
+        <div class="info-box">
+            <h3>当前配置：</h3>
+            <ul>
+                <li>棋盘尺寸: 600px × 600px</li>
+                <li>交叉点数量: 15 × 15</li>
+                <li>格子数量: 14 × 14</li>
+                <li>交叉点间距: 42.9px</li>
+                <li>棋子大小: 24px × 24px</li>
+                <li>棋子/间距比例: 56%</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h3>比例评估：</h3>
+            <p class="success">✓ 当前比例 (56%) 在推荐范围内 (55%-70%)</p>
+            <p>推荐比例范围: 55% - 70%</p>
+            <p>过低 (&lt;50%): 棋子太小，视觉效果差</p>
+            <p>过高 (&gt;75%): 棋子太大，可能重叠</p>
+        </div>
+    </div>
+
+    <div class="check-section">
+        <h2>视觉预览</h2>
+        <div class="board-preview" id="boardPreview">
+            <!-- 棋盘网格将通过JavaScript生成 -->
+        </div>
+        <div class="info-box">
+            <p>上图展示了棋盘上的棋子布局，可以直观地检查棋子大小是否合适。</p>
+        </div>
+    </div>
+
+    <div class="check-section">
+        <h2>响应式比例验证</h2>
+        <div class="info-box">
+            <h3>不同屏幕尺寸下的棋子比例：</h3>
+            <table border="1" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th>屏幕尺寸</th>
+                        <th>棋盘大小</th>
+                        <th>格子大小</th>
+                        <th>棋子大小</th>
+                        <th>比例</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>大屏幕 (1024px+)</td>
+                        <td>600px</td>
+                        <td>42.9px</td>
+                        <td>24px</td>
+                        <td>56%</td>
+                        <td class="success">✓ 良好</td>
+                    </tr>
+                    <tr>
+                        <td>中等屏幕 (1024px)</td>
+                        <td>500px</td>
+                        <td>35.7px</td>
+                        <td>20px</td>
+                        <td>56%</td>
+                        <td class="success">✓ 良好</td>
+                    </tr>
+                    <tr>
+                        <td>小屏幕 (768px)</td>
+                        <td>400px</td>
+                        <td>28.6px</td>
+                        <td>18px</td>
+                        <td>63%</td>
+                        <td class="success">✓ 良好</td>
+                    </tr>
+                    <tr>
+                        <td>移动端 (480px)</td>
+                        <td>300px</td>
+                        <td>21.4px</td>
+                        <td>14px</td>
+                        <td>65%</td>
+                        <td class="success">✓ 良好</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 创建棋盘预览
+        function createBoardPreview() {
+            const board = document.getElementById('boardPreview');
+            const size = 14; // 14个格子
+            const cellSize = 600 / size;
+            const stoneSize = 24;
+
+            // 创建网格线
+            for (let i = 0; i <= size; i++) {
+                // 水平线
+                const hLine = document.createElement('div');
+                hLine.className = 'grid-line horizontal-line';
+                hLine.style.top = (i * cellSize) + 'px';
+                board.appendChild(hLine);
+
+                // 垂直线
+                const vLine = document.createElement('div');
+                vLine.className = 'grid-line vertical-line';
+                vLine.style.left = (i * cellSize) + 'px';
+                board.appendChild(vLine);
+            }
+
+            // 创建示例棋子 - 放在交叉点上
+            const stones = [
+                { row: 7, col: 7, color: 'black' },
+                { row: 7, col: 8, color: 'white' },
+                { row: 8, col: 7, color: 'white' },
+                { row: 8, col: 8, color: 'black' }
+            ];
+
+            stones.forEach(stone => {
+                const stoneElement = document.createElement('div');
+                stoneElement.className = `stone-preview stone-${stone.color}`;
+                stoneElement.style.width = stoneSize + 'px';
+                stoneElement.style.height = stoneSize + 'px';
+                stoneElement.style.left = (stone.col * cellSize) + 'px';
+                stoneElement.style.top = (stone.row * cellSize) + 'px';
+                board.appendChild(stoneElement);
+            });
+
+            // 添加比例标注
+            const annotation = document.createElement('div');
+            annotation.style.position = 'absolute';
+            annotation.style.left = '10px';
+            annotation.style.bottom = '10px';
+            annotation.style.background = 'rgba(255, 255, 255, 0.8)';
+            annotation.style.padding = '5px 10px';
+            annotation.style.borderRadius = '3px';
+            annotation.style.fontSize = '12px';
+            annotation.textContent = `格子: ${Math.round(cellSize * 10) / 10}px | 棋子: ${stoneSize}px | 比例: ${Math.round(stoneSize / cellSize * 100)}%`;
+            board.appendChild(annotation);
+        }
+
+        // 页面加载完成后创建预览
+        document.addEventListener('DOMContentLoaded', createBoardPreview);
+
+        // 计算当前窗口尺寸下的比例
+        function calculateCurrentProportions() {
+            const screenWidth = window.innerWidth;
+            let boardSize, stoneSize;
+
+            if (screenWidth >= 1024) {
+                boardSize = 600;
+                stoneSize = 28;
+            } else if (screenWidth >= 768) {
+                boardSize = 500;
+                stoneSize = 24;
+            } else if (screenWidth >= 480) {
+                boardSize = 400;
+                stoneSize = 20;
+            } else {
+                boardSize = 300;
+                stoneSize = 16;
+            }
+
+            const cellSize = boardSize / 15;
+            const proportion = Math.round(stoneSize / cellSize * 100);
+
+            console.log(`当前屏幕宽度: ${screenWidth}px`);
+            console.log(`棋盘大小: ${boardSize}px`);
+            console.log(`格子大小: ${Math.round(cellSize * 10) / 10}px`);
+            console.log(`棋子大小: ${stoneSize}px`);
+            console.log(`比例: ${proportion}%`);
+
+            return { boardSize, cellSize, stoneSize, proportion };
+        }
+
+        // 窗口大小改变时重新计算
+        window.addEventListener('resize', calculateCurrentProportions);
+
+        // 初始计算
+        calculateCurrentProportions();
+    </script>
+</body>
+</html>

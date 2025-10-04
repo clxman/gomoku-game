@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋游戏 - Gomoku</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="game-header">
+            <h1>五子棋游戏</h1>
+            <div class="game-info">
+                <div class="current-player">
+                    <span>当前玩家:</span>
+                    <div class="player-indicator black"></div>
+                    <span class="player-name">黑方</span>
+                </div>
+                <div class="game-status">游戏进行中</div>
+            </div>
+        </header>
+
+        <main class="game-area">
+            <div class="board-container">
+                <div id="game-board" class="game-board">
+                    <!-- 棋盘将通过JavaScript动态生成 -->
+                </div>
+            </div>
+
+            <aside class="control-panel">
+                <div class="control-group">
+                    <h3>游戏控制</h3>
+                    <button id="new-game" class="btn btn-primary">开始新游戏</button>
+                    <button id="restart" class="btn btn-secondary">重新开始</button>
+                    <button id="undo" class="btn btn-secondary">悔棋</button>
+                </div>
+
+                <div class="control-group">
+                    <h3>游戏设置</h3>
+                    <label class="setting-item">
+                        <input type="checkbox" id="sound-toggle" checked>
+                        <span>开启音效</span>
+                    </label>
+                    <label class="setting-item">
+                        <input type="checkbox" id="hint-toggle">
+                        <span>显示提示</span>
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <h3>游戏历史</h3>
+                    <div id="move-history" class="move-history">
+                        <div class="history-empty">暂无记录</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <footer class="game-footer">
+            <p>使用纯JavaScript开发的五子棋游戏 | 支持双人对战模式</p>
+        </footer>
+    </div>
+
+    <!-- 游戏结果弹窗 -->
+    <div id="game-result-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="result-title">游戏结束</h2>
+            <div id="result-message" class="result-message"></div>
+            <div class="modal-actions">
+                <button id="play-again" class="btn btn-primary">再来一局</button>
+                <button id="close-modal" class="btn btn-secondary">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载JavaScript文件 -->
+    <script src="js/board.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
